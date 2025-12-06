@@ -1,0 +1,2516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ERP System v2.0 | Advanced Resource Planning</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+        
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --secondary: #7c3aed;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --info: #06b6d4;
+            --light: #f8fafc;
+            --dark: #1e293b;
+            --gray: #64748b;
+            --border: #e2e8f0;
+            --sidebar-width: 280px;
+            --header-height: 70px;
+        }
+        
+        body {
+            background-color: #f1f5f9;
+            color: var(--dark);
+            display: flex;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        /* Sidebar v2 */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: linear-gradient(180deg, var(--dark) 0%, #0f172a 100%);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 1000;
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            box-shadow: 5px 0 25px rgba(0, 0, 0, 0.15);
+        }
+        
+        .sidebar.collapsed {
+            width: 80px;
+        }
+        
+        .sidebar.collapsed .sidebar-header h2 span,
+        .sidebar.collapsed .menu-item span,
+        .sidebar.collapsed .user-details,
+        .sidebar.collapsed .menu-section-title,
+        .sidebar.collapsed .company-logo {
+            display: none;
+        }
+        
+        .sidebar.collapsed .menu-item {
+            justify-content: center;
+            padding: 15px 0;
+        }
+        
+        .sidebar.collapsed .menu-item i {
+            font-size: 1.4rem;
+            margin-right: 0;
+        }
+        
+        .sidebar.collapsed .sidebar-header {
+            padding: 20px 0;
+            justify-content: center;
+        }
+        
+        .sidebar.collapsed .user-info {
+            justify-content: center;
+            padding: 20px 0;
+        }
+        
+        .sidebar-header {
+            padding: 25px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .sidebar-header h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .sidebar-header h2 i {
+            color: var(--primary);
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px;
+            border-radius: 10px;
+            font-size: 1.3rem;
+        }
+        
+        .toggle-sidebar {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 5px;
+            transition: all 0.2s;
+        }
+        
+        .toggle-sidebar:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .company-logo {
+            width: 35px;
+            height: 35px;
+            background: var(--primary);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+        
+        .sidebar-menu {
+            flex: 1;
+            padding: 20px 0;
+            overflow-y: auto;
+        }
+        
+        .menu-section {
+            margin-bottom: 25px;
+        }
+        
+        .menu-section-title {
+            padding: 0 25px 10px;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: rgba(255, 255, 255, 0.5);
+            font-weight: 600;
+        }
+        
+        .menu-item {
+            padding: 14px 25px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border-left: 4px solid transparent;
+            margin: 2px 0;
+            position: relative;
+        }
+        
+        .menu-item:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+        
+        .menu-item.active {
+            background-color: rgba(37, 99, 235, 0.2);
+            border-left-color: var(--primary);
+            color: white;
+        }
+        
+        .menu-item.active::before {
+            content: '';
+            position: absolute;
+            right: 0;
+            top: 0;
+            height: 100%;
+            width: 3px;
+            background: var(--primary);
+            border-radius: 3px 0 0 3px;
+        }
+        
+        .menu-item i {
+            width: 24px;
+            text-align: center;
+            font-size: 1.2rem;
+            color: rgba(255, 255, 255, 0.7);
+        }
+        
+        .menu-item.active i {
+            color: var(--primary);
+        }
+        
+        .menu-item span {
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+        
+        .menu-badge {
+            background: var(--danger);
+            color: white;
+            font-size: 0.7rem;
+            padding: 2px 6px;
+            border-radius: 10px;
+            margin-left: auto;
+        }
+        
+        .user-info {
+            padding: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .user-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            color: white;
+        }
+        
+        .user-details h4 {
+            font-size: 1rem;
+            margin-bottom: 3px;
+        }
+        
+        .user-details p {
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.6);
+        }
+        
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            padding: 20px 30px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            width: calc(100% - var(--sidebar-width));
+            min-height: 100vh;
+        }
+        
+        .sidebar.collapsed ~ .main-content {
+            margin-left: 80px;
+            width: calc(100% - 80px);
+        }
+        
+        .top-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding: 15px 0;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .top-nav h1 {
+            font-size: 1.8rem;
+            color: var(--dark);
+            font-weight: 700;
+        }
+        
+        .nav-controls {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .notification {
+            position: relative;
+            cursor: pointer;
+        }
+        
+        .notification-badge {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background-color: var(--danger);
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: bold;
+        }
+        
+        .search-box {
+            display: flex;
+            align-items: center;
+            background-color: white;
+            border-radius: 10px;
+            padding: 12px 18px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            width: 320px;
+            border: 1px solid var(--border);
+        }
+        
+        .search-box input {
+            border: none;
+            outline: none;
+            width: 100%;
+            margin-left: 10px;
+            font-size: 0.95rem;
+            background: transparent;
+        }
+        
+        .date-time {
+            font-size: 0.9rem;
+            color: var(--gray);
+            font-weight: 500;
+        }
+        
+        /* Dashboard v2 */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background-color: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+            border: 1px solid var(--border);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 5px;
+            height: 100%;
+        }
+        
+        .stat-card.sales::before {
+            background: var(--primary);
+        }
+        
+        .stat-card.orders::before {
+            background: var(--success);
+        }
+        
+        .stat-card.inventory::before {
+            background: var(--secondary);
+        }
+        
+        .stat-card.tasks::before {
+            background: var(--warning);
+        }
+        
+        .stat-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+        }
+        
+        .stat-card-header h3 {
+            font-size: 1rem;
+            color: var(--gray);
+            font-weight: 600;
+        }
+        
+        .stat-card-value {
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+            color: var(--dark);
+        }
+        
+        .stat-card-change {
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-weight: 500;
+        }
+        
+        .stat-card-change.positive {
+            color: var(--success);
+        }
+        
+        .stat-card-change.negative {
+            color: var(--danger);
+        }
+        
+        .stat-card-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+        
+        .stat-card.sales .stat-card-icon {
+            background-color: rgba(37, 99, 235, 0.1);
+            color: var(--primary);
+        }
+        
+        .stat-card.orders .stat-card-icon {
+            background-color: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+        }
+        
+        .stat-card.inventory .stat-card-icon {
+            background-color: rgba(124, 58, 237, 0.1);
+            color: var(--secondary);
+        }
+        
+        .stat-card.tasks .stat-card-icon {
+            background-color: rgba(245, 158, 11, 0.1);
+            color: var(--warning);
+        }
+        
+        /* Charts Section */
+        .charts-container {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .chart-card {
+            background-color: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--border);
+        }
+        
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        
+        .chart-header h3 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--dark);
+        }
+        
+        .chart-period {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .period-btn {
+            padding: 6px 15px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            background: white;
+            color: var(--gray);
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .period-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        
+        .chart-placeholder {
+            height: 300px;
+            background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--gray);
+            font-size: 1rem;
+        }
+        
+        /* Alerts Section v2 */
+        .alerts-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        
+        .alert-card {
+            background-color: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--border);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .alert-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 5px;
+            height: 100%;
+        }
+        
+        .alert-card.low-stock::before {
+            background: var(--warning);
+        }
+        
+        .alert-card.pending-approval::before {
+            background: var(--primary);
+        }
+        
+        .alert-card.overdue::before {
+            background: var(--danger);
+        }
+        
+        .alert-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .alert-title {
+            font-weight: 700;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .alert-time {
+            font-size: 0.85rem;
+            color: var(--gray);
+            background: var(--light);
+            padding: 3px 10px;
+            border-radius: 20px;
+        }
+        
+        .alert-content {
+            margin-bottom: 20px;
+            line-height: 1.6;
+            color: var(--gray);
+        }
+        
+        .alert-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        /* Buttons v2 */
+        .btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            font-size: 0.95rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-sm {
+            padding: 8px 15px;
+            font-size: 0.85rem;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background-color: var(--light);
+            color: var(--dark);
+            border: 1px solid var(--border);
+        }
+        
+        .btn-secondary:hover {
+            background-color: #e2e8f0;
+        }
+        
+        .btn-success {
+            background-color: var(--success);
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background-color: #0da271;
+        }
+        
+        .btn-danger {
+            background-color: var(--danger);
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background-color: #dc2626;
+        }
+        
+        .btn-warning {
+            background-color: var(--warning);
+            color: white;
+        }
+        
+        .btn-warning:hover {
+            background-color: #d97706;
+        }
+        
+        /* Module Content */
+        .module-content {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .module-content.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .module-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .module-title {
+            font-size: 1.8rem;
+            color: var(--dark);
+            font-weight: 700;
+        }
+        
+        .module-actions {
+            display: flex;
+            gap: 15px;
+        }
+        
+        /* Advanced Data Table */
+        .data-table-container {
+            background-color: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            margin-bottom: 30px;
+            border: 1px solid var(--border);
+        }
+        
+        .table-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .table-filters {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+        
+        .filter-select {
+            padding: 8px 15px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            background: white;
+            color: var(--dark);
+            font-size: 0.9rem;
+        }
+        
+        .table-header {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            background-color: var(--light);
+            color: var(--dark);
+            padding: 15px 20px;
+            font-weight: 600;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .table-row {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            padding: 15px 20px;
+            border-bottom: 1px solid var(--border);
+            align-items: center;
+            transition: background-color 0.2s;
+        }
+        
+        .table-row:last-child {
+            border-bottom: none;
+        }
+        
+        .table-row:hover {
+            background-color: #f8fafc;
+        }
+        
+        .table-row.selected {
+            background-color: rgba(37, 99, 235, 0.05);
+        }
+        
+        /* Status Badges v2 */
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-align: center;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .status-badge:before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+        
+        .status-active {
+            background-color: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+        }
+        
+        .status-active:before {
+            background-color: var(--success);
+        }
+        
+        .status-pending {
+            background-color: rgba(245, 158, 11, 0.1);
+            color: var(--warning);
+        }
+        
+        .status-pending:before {
+            background-color: var(--warning);
+        }
+        
+        .status-inactive {
+            background-color: rgba(100, 116, 139, 0.1);
+            color: var(--gray);
+        }
+        
+        .status-inactive:before {
+            background-color: var(--gray);
+        }
+        
+        /* Kanban Board for Workflow */
+        .kanban-container {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .kanban-column {
+            background-color: var(--light);
+            border-radius: 12px;
+            padding: 20px;
+            min-height: 500px;
+        }
+        
+        .kanban-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .kanban-title {
+            font-weight: 700;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .kanban-count {
+            background: white;
+            color: var(--dark);
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+        
+        .kanban-task {
+            background-color: white;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--border);
+            cursor: move;
+            transition: all 0.2s;
+        }
+        
+        .kanban-task:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .kanban-task.priority-high {
+            border-left: 4px solid var(--danger);
+        }
+        
+        .kanban-task.priority-medium {
+            border-left: 4px solid var(--warning);
+        }
+        
+        .kanban-task.priority-low {
+            border-left: 4px solid var(--success);
+        }
+        
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal.active {
+            display: flex;
+            animation: fadeIn 0.3s;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+        }
+        
+        .modal-header {
+            padding: 25px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-header h3 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--dark);
+        }
+        
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--gray);
+            cursor: pointer;
+            padding: 5px;
+        }
+        
+        .modal-body {
+            padding: 25px;
+        }
+        
+        /* Form v2 */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group.full-width {
+            grid-column: span 2;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.2s ease;
+            background: white;
+        }
+        
+        .form-control:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+        
+        .form-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+            padding-top: 25px;
+            border-top: 1px solid var(--border);
+        }
+        
+        /* Dark Mode Support */
+        .dark-mode-toggle {
+            background: var(--dark);
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        /* Performance Indicator */
+        .performance-indicator {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 12px 20px;
+            border-radius: 30px;
+            font-weight: 600;
+            box-shadow: 0 10px 25px rgba(37, 99, 235, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 100;
+            cursor: pointer;
+        }
+        
+        /* Responsive */
+        @media (max-width: 1400px) {
+            .dashboard-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .charts-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .alerts-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        @media (max-width: 1200px) {
+            .kanban-container {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        @media (max-width: 992px) {
+            .sidebar {
+                left: -280px;
+            }
+            
+            .sidebar.active {
+                left: 0;
+            }
+            
+            .main-content {
+                margin-left: 0;
+                width: 100%;
+            }
+            
+            .sidebar.collapsed ~ .main-content {
+                margin-left: 0;
+                width: 100%;
+            }
+            
+            .menu-toggle {
+                display: block;
+                font-size: 1.5rem;
+                cursor: pointer;
+                color: var(--primary);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .dashboard-grid,
+            .alerts-grid,
+            .kanban-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .module-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            
+            .module-actions {
+                width: 100%;
+                justify-content: space-between;
+            }
+            
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .form-group.full-width {
+                grid-column: span 1;
+            }
+            
+            .table-header,
+            .table-row {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            
+            .hide-on-mobile {
+                display: none;
+            }
+        }
+        
+        /* Animations */
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(37, 99, 235, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0); }
+        }
+        
+        .shake {
+            animation: shake 0.5s;
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <div class="company-logo">ERP</div>
+                <h2><i class="fas fa-cogs"></i> <span>ERP v2.0</span></h2>
+            </div>
+            <button class="toggle-sidebar" id="toggleSidebar">
+                <i class="fas fa-chevron-left"></i>
+            </button>
+        </div>
+        
+        <div class="sidebar-menu">
+            <div class="menu-section">
+                <div class="menu-section-title">Main</div>
+                <div class="menu-item active" data-module="dashboard">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>Dashboard</span>
+                </div>
+                <div class="menu-item" data-module="users">
+                    <i class="fas fa-users-cog"></i>
+                    <span>User Management</span>
+                    <span class="menu-badge">3</span>
+                </div>
+                <div class="menu-item" data-module="inventory">
+                    <i class="fas fa-warehouse"></i>
+                    <span>Inventory</span>
+                </div>
+            </div>
+            
+            <div class="menu-section">
+                <div class="menu-section-title">Operations</div>
+                <div class="menu-item" data-module="sales">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span>Sales & Orders</span>
+                    <span class="menu-badge">5</span>
+                </div>
+                <div class="menu-item" data-module="procurement">
+                    <i class="fas fa-truck-loading"></i>
+                    <span>Procurement</span>
+                </div>
+                <div class="menu-item" data-module="crm">
+                    <i class="fas fa-address-book"></i>
+                    <span>CRM</span>
+                </div>
+            </div>
+            
+            <div class="menu-section">
+                <div class="menu-section-title">Finance & Analytics</div>
+                <div class="menu-item" data-module="finance">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Finance</span>
+                </div>
+                <div class="menu-item" data-module="workflow">
+                    <i class="fas fa-project-diagram"></i>
+                    <span>Workflow Automation</span>
+                </div>
+                <div class="menu-item" data-module="reports">
+                    <i class="fas fa-chart-bar"></i>
+                    <span>Reports & Analytics</span>
+                </div>
+            </div>
+            
+            <div class="menu-section">
+                <div class="menu-section-title">System</div>
+                <div class="menu-item" data-module="settings">
+                    <i class="fas fa-cog"></i>
+                    <span>Settings</span>
+                </div>
+                <div class="menu-item" data-module="integrations">
+                    <i class="fas fa-plug"></i>
+                    <span>Integrations</span>
+                </div>
+                <div class="menu-item" data-module="help">
+                    <i class="fas fa-question-circle"></i>
+                    <span>Help & Support</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="user-info">
+            <div class="user-avatar">JD</div>
+            <div class="user-details">
+                <h4>John Doe</h4>
+                <p>Administrator</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Main Content -->
+    <div class="main-content" id="mainContent">
+        <div class="top-nav">
+            <div class="menu-toggle" id="menuToggle">
+                <i class="fas fa-bars"></i>
+            </div>
+            <h1 id="pageTitle">Dashboard</h1>
+            <div class="nav-controls">
+                <div class="date-time" id="dateTime">Monday, Oct 16, 2023 • 09:45 AM</div>
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Search modules, reports, users..." id="searchInput">
+                </div>
+                <button class="dark-mode-toggle" id="darkModeToggle">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <div class="notification" id="notificationBtn">
+                    <i class="fas fa-bell"></i>
+                    <div class="notification-badge">5</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Dashboard Module -->
+        <div class="module-content active" id="dashboard">
+            <!-- Quick Stats -->
+            <div class="dashboard-grid">
+                <div class="stat-card sales">
+                    <div class="stat-card-header">
+                        <h3>Total Sales</h3>
+                        <div class="stat-card-icon">
+                            <i class="fas fa-dollar-sign"></i>
+                        </div>
+                    </div>
+                    <div class="stat-card-value">$42,580</div>
+                    <div class="stat-card-change positive">
+                        <i class="fas fa-arrow-up"></i>
+                        <span>15.2% from last month</span>
+                    </div>
+                </div>
+                
+                <div class="stat-card orders">
+                    <div class="stat-card-header">
+                        <h3>Orders</h3>
+                        <div class="stat-card-icon">
+                            <i class="fas fa-shopping-bag"></i>
+                        </div>
+                    </div>
+                    <div class="stat-card-value">289</div>
+                    <div class="stat-card-change positive">
+                        <i class="fas fa-arrow-up"></i>
+                        <span>22.5% from last week</span>
+                    </div>
+                </div>
+                
+                <div class="stat-card inventory">
+                    <div class="stat-card-header">
+                        <h3>Inventory Items</h3>
+                        <div class="stat-card-icon">
+                            <i class="fas fa-box"></i>
+                        </div>
+                    </div>
+                    <div class="stat-card-value">4,523</div>
+                    <div class="stat-card-change negative">
+                        <i class="fas fa-arrow-down"></i>
+                        <span>2.8% from yesterday</span>
+                    </div>
+                </div>
+                
+                <div class="stat-card tasks">
+                    <div class="stat-card-header">
+                        <h3>Pending Tasks</h3>
+                        <div class="stat-card-icon">
+                            <i class="fas fa-clipboard-list"></i>
+                        </div>
+                    </div>
+                    <div class="stat-card-value">24</div>
+                    <div class="stat-card-change positive">
+                        <i class="fas fa-arrow-down"></i>
+                        <span>8 completed today</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Charts Section -->
+            <div class="charts-container">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3>Sales Performance</h3>
+                        <div class="chart-period">
+                            <button class="period-btn active">Week</button>
+                            <button class="period-btn">Month</button>
+                            <button class="period-btn">Quarter</button>
+                        </div>
+                    </div>
+                    <div class="chart-placeholder">
+                        <i class="fas fa-chart-line" style="font-size: 2rem; margin-right: 10px;"></i>
+                        Interactive Sales Chart
+                    </div>
+                </div>
+                
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3>Inventory Status</h3>
+                    </div>
+                    <div class="chart-placeholder">
+                        <i class="fas fa-chart-pie" style="font-size: 2rem; margin-right: 10px;"></i>
+                        Inventory Distribution Chart
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Alerts Section -->
+            <div class="alerts-grid">
+                <div class="alert-card low-stock">
+                    <div class="alert-header">
+                        <div class="alert-title">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            Low Stock Alert
+                        </div>
+                        <div class="alert-time">2 hours ago</div>
+                    </div>
+                    <div class="alert-content">
+                        12 products are below minimum stock level. 3 items are critically low and need immediate reordering.
+                    </div>
+                    <div class="alert-actions">
+                        <button class="btn btn-warning btn-sm">View Products</button>
+                        <button class="btn btn-secondary btn-sm">Auto Reorder</button>
+                    </div>
+                </div>
+                
+                <div class="alert-card pending-approval">
+                    <div class="alert-header">
+                        <div class="alert-title">
+                            <i class="fas fa-clock"></i>
+                            Pending Approvals
+                        </div>
+                        <div class="alert-time">5 hours ago</div>
+                    </div>
+                    <div class="alert-content">
+                        7 documents require your approval: 3 invoices, 2 purchase orders, and 2 expense reports.
+                    </div>
+                    <div class="alert-actions">
+                        <button class="btn btn-primary btn-sm">Review Now</button>
+                        <button class="btn btn-secondary btn-sm">Delegate</button>
+                    </div>
+                </div>
+                
+                <div class="alert-card overdue">
+                    <div class="alert-header">
+                        <div class="alert-title">
+                            <i class="fas fa-calendar-times"></i>
+                            Overdue Tasks
+                        </div>
+                        <div class="alert-time">Yesterday</div>
+                    </div>
+                    <div class="alert-content">
+                        9 tasks are overdue. 4 high priority items need immediate attention to avoid bottlenecks.
+                    </div>
+                    <div class="alert-actions">
+                        <button class="btn btn-danger btn-sm">View Tasks</button>
+                        <button class="btn btn-secondary btn-sm">Reschedule</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Recent Activity -->
+            <div class="module-header">
+                <h2 class="module-title">Recent Activity</h2>
+                <div class="module-actions">
+                    <button class="btn btn-secondary btn-sm"><i class="fas fa-filter"></i> Filter</button>
+                    <button class="btn btn-secondary btn-sm"><i class="fas fa-download"></i> Export</button>
+                </div>
+            </div>
+            
+            <div class="data-table-container">
+                <div class="table-toolbar">
+                    <div class="table-filters">
+                        <select class="filter-select">
+                            <option>All Activities</option>
+                            <option>Sales</option>
+                            <option>Inventory</option>
+                            <option>Finance</option>
+                        </select>
+                        <select class="filter-select">
+                            <option>Last 24 hours</option>
+                            <option>Last 7 days</option>
+                            <option>Last 30 days</option>
+                        </select>
+                    </div>
+                    <div>
+                        <button class="btn btn-secondary btn-sm" id="refreshActivities"><i class="fas fa-sync-alt"></i> Refresh</button>
+                    </div>
+                </div>
+                
+                <div class="table-header">
+                    <div>User</div>
+                    <div>Action</div>
+                    <div>Module</div>
+                    <div>Details</div>
+                    <div class="hide-on-mobile">IP Address</div>
+                    <div>Time</div>
+                </div>
+                
+                <div class="table-row">
+                    <div><strong>John Doe</strong></div>
+                    <div>Created Invoice</div>
+                    <div>Sales</div>
+                    <div>Invoice #INV-2023-1024 - $4,250.00</div>
+                    <div class="hide-on-mobile">192.168.1.105</div>
+                    <div>09:25 AM</div>
+                </div>
+                
+                <div class="table-row">
+                    <div><strong>Sarah Smith</strong></div>
+                    <div>Updated Product</div>
+                    <div>Inventory</div>
+                    <div>iPhone 15 Pro - Stock: 45→32</div>
+                    <div class="hide-on-mobile">192.168.1.112</div>
+                    <div>08:42 AM</div>
+                </div>
+                
+                <div class="table-row">
+                    <div><strong>Michael Brown</strong></div>
+                    <div>Approval Request</div>
+                    <div>Workflow</div>
+                    <div>Purchase Order #PO-7890 - $8,950.00</div>
+                    <div class="hide-on-mobile">192.168.1.118</div>
+                    <div>Yesterday, 4:30 PM</div>
+                </div>
+                
+                <div class="table-row">
+                    <div><strong>Lisa Wang</strong></div>
+                    <div>Added Customer</div>
+                    <div>CRM</div>
+                    <div>Tech Solutions Inc. - Enterprise Tier</div>
+                    <div class="hide-on-mobile">192.168.1.121</div>
+                    <div>Oct 14, 2:15 PM</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- User Management Module -->
+        <div class="module-content" id="users">
+            <div class="module-header">
+                <h2 class="module-title">User Management</h2>
+                <div class="module-actions">
+                    <button class="btn btn-secondary" id="exportUsersBtn"><i class="fas fa-file-export"></i> Export</button>
+                    <button class="btn btn-primary" id="addUserBtn"><i class="fas fa-user-plus"></i> Add User</button>
+                </div>
+            </div>
+            
+            <div class="data-table-container">
+                <div class="table-toolbar">
+                    <div class="table-filters">
+                        <select class="filter-select" id="userRoleFilter">
+                            <option>All Roles</option>
+                            <option>Administrator</option>
+                            <option>Manager</option>
+                            <option>Staff</option>
+                        </select>
+                        <select class="filter-select" id="userStatusFilter">
+                            <option>All Status</option>
+                            <option>Active</option>
+                            <option>Pending</option>
+                            <option>Inactive</option>
+                        </select>
+                    </div>
+                    <div>
+                        <button class="btn btn-secondary btn-sm" id="bulkActionsBtn"><i class="fas fa-cog"></i> Bulk Actions</button>
+                    </div>
+                </div>
+                
+                <div class="table-header">
+                    <div><input type="checkbox" id="selectAllUsers"></div>
+                    <div>Name</div>
+                    <div>Email</div>
+                    <div>Role</div>
+                    <div>Last Login</div>
+                    <div>Status</div>
+                </div>
+                
+                <div class="table-row" data-user-id="1">
+                    <div><input type="checkbox" class="user-checkbox"></div>
+                    <div>
+                        <div class="user-avatar" style="width: 35px; height: 35px; display: inline-flex; margin-right: 10px;">JD</div>
+                        <strong>John Doe</strong>
+                    </div>
+                    <div>john.doe@company.com</div>
+                    <div><span class="status-badge status-active">Administrator</span></div>
+                    <div>Today, 09:15 AM</div>
+                    <div><span class="status-badge status-active">Active</span></div>
+                </div>
+                
+                <div class="table-row" data-user-id="2">
+                    <div><input type="checkbox" class="user-checkbox"></div>
+                    <div>
+                        <div class="user-avatar" style="width: 35px; height: 35px; display: inline-flex; margin-right: 10px; background: var(--secondary);">SS</div>
+                        <strong>Sarah Smith</strong>
+                    </div>
+                    <div>sarah.smith@company.com</div>
+                    <div><span class="status-badge status-pending">Manager</span></div>
+                    <div>Today, 08:45 AM</div>
+                    <div><span class="status-badge status-active">Active</span></div>
+                </div>
+                
+                <div class="table-row" data-user-id="3">
+                    <div><input type="checkbox" class="user-checkbox"></div>
+                    <div>
+                        <div class="user-avatar" style="width: 35px; height: 35px; display: inline-flex; margin-right: 10px; background: var(--success);">MB</div>
+                        <strong>Michael Brown</strong>
+                    </div>
+                    <div>michael.brown@company.com</div>
+                    <div><span class="status-badge status-active">Staff</span></div>
+                    <div>Yesterday, 04:30 PM</div>
+                    <div><span class="status-badge status-active">Active</span></div>
+                </div>
+                
+                <div class="table-row" data-user-id="4">
+                    <div><input type="checkbox" class="user-checkbox"></div>
+                    <div>
+                        <div class="user-avatar" style="width: 35px; height: 35px; display: inline-flex; margin-right: 10px; background: var(--warning);">LW</div>
+                        <strong>Lisa Wang</strong>
+                    </div>
+                    <div>lisa.wang@company.com</div>
+                    <div><span class="status-badge status-pending">Manager</span></div>
+                    <div>Yesterday, 03:15 PM</div>
+                    <div><span class="status-badge status-pending">Pending</span></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Inventory Module -->
+        <div class="module-content" id="inventory">
+            <div class="module-header">
+                <h2 class="module-title">Inventory Management</h2>
+                <div class="module-actions">
+                    <button class="btn btn-success" id="quickReorderBtn"><i class="fas fa-sync-alt"></i> Quick Reorder</button>
+                    <button class="btn btn-primary" id="addProductBtn"><i class="fas fa-plus"></i> Add Product</button>
+                </div>
+            </div>
+            
+            <!-- Inventory Stats -->
+            <div class="dashboard-grid" style="margin-bottom: 30px;">
+                <div class="stat-card">
+                    <div class="stat-card-header">
+                        <h3>Total Products</h3>
+                        <div class="stat-card-icon" style="background-color: rgba(124, 58, 237, 0.1); color: var(--secondary);">
+                            <i class="fas fa-box"></i>
+                        </div>
+                    </div>
+                    <div class="stat-card-value">4,523</div>
+                    <div class="stat-card-change positive">
+                        <i class="fas fa-arrow-up"></i>
+                        <span>+42 this week</span>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-card-header">
+                        <h3>Low Stock Items</h3>
+                        <div class="stat-card-icon" style="background-color: rgba(245, 158, 11, 0.1); color: var(--warning);">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                    </div>
+                    <div class="stat-card-value">17</div>
+                    <div class="stat-card-change negative">
+                        <i class="fas fa-arrow-up"></i>
+                        <span>+3 today</span>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-card-header">
+                        <h3>Out of Stock</h3>
+                        <div class="stat-card-icon" style="background-color: rgba(239, 68, 68, 0.1); color: var(--danger);">
+                            <i class="fas fa-times-circle"></i>
+                        </div>
+                    </div>
+                    <div class="stat-card-value">5</div>
+                    <div class="stat-card-change positive">
+                        <i class="fas fa-arrow-down"></i>
+                        <span>-2 this week</span>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-card-header">
+                        <h3>Inventory Value</h3>
+                        <div class="stat-card-icon" style="background-color: rgba(16, 185, 129, 0.1); color: var(--success);">
+                            <i class="fas fa-dollar-sign"></i>
+                        </div>
+                    </div>
+                    <div class="stat-card-value">$758,920</div>
+                    <div class="stat-card-change positive">
+                        <i class="fas fa-arrow-up"></i>
+                        <span>8.5% from last month</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="data-table-container">
+                <div class="table-toolbar">
+                    <div class="table-filters">
+                        <select class="filter-select" id="inventoryCategoryFilter">
+                            <option>All Categories</option>
+                            <option>Electronics</option>
+                            <option>Furniture</option>
+                            <option>Office Supplies</option>
+                        </select>
+                        <select class="filter-select" id="inventoryStatusFilter">
+                            <option>All Status</option>
+                            <option>In Stock</option>
+                            <option>Low Stock</option>
+                            <option>Out of Stock</option>
+                        </select>
+                    </div>
+                    <div>
+                        <button class="btn btn-secondary btn-sm" id="scanBarcodeBtn"><i class="fas fa-barcode"></i> Scan Barcode</button>
+                    </div>
+                </div>
+                
+                <div class="table-header">
+                    <div>SKU</div>
+                    <div>Product Name</div>
+                    <div>Category</div>
+                    <div>Current Stock</div>
+                    <div>Reorder Level</div>
+                    <div>Status</div>
+                </div>
+                
+                <div class="table-row">
+                    <div><strong>PROD-001</strong></div>
+                    <div>iPhone 15 Pro Max</div>
+                    <div>Electronics</div>
+                    <div>32 / 150</div>
+                    <div>25</div>
+                    <div><span class="status-badge status-active">In Stock</span></div>
+                </div>
+                
+                <div class="table-row">
+                    <div><strong>PROD-002</strong></div>
+                    <div>Ergonomic Office Chair</div>
+                    <div>Furniture</div>
+                    <div>8 / 50</div>
+                    <div>15</div>
+                    <div><span class="status-badge status-pending">Low Stock</span></div>
+                </div>
+                
+                <div class="table-row">
+                    <div><strong>PROD-003</strong></div>
+                    <div>Wireless Keyboard & Mouse Combo</div>
+                    <div>Electronics</div>
+                    <div>0 / 100</div>
+                    <div>20</div>
+                    <div><span class="status-badge status-inactive">Out of Stock</span></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Sales Module -->
+        <div class="module-content" id="sales">
+            <div class="module-header">
+                <h2 class="module-title">Sales & Orders</h2>
+                <div class="module-actions">
+                    <button class="btn btn-success" id="createQuoteBtn"><i class="fas fa-file-alt"></i> Create Quote</button>
+                    <button class="btn btn-primary" id="createOrderBtn"><i class="fas fa-plus-circle"></i> New Order</button>
+                </div>
+            </div>
+            
+            <div class="charts-container">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3>Sales Funnel</h3>
+                        <div class="chart-period">
+                            <button class="period-btn active">Month</button>
+                            <button class="period-btn">Quarter</button>
+                            <button class="period-btn">Year</button>
+                        </div>
+                    </div>
+                    <div class="chart-placeholder">
+                        <i class="fas fa-filter" style="font-size: 2rem; margin-right: 10px;"></i>
+                        Sales Funnel Visualization
+                    </div>
+                </div>
+                
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3>Top Products</h3>
+                    </div>
+                    <div class="chart-placeholder">
+                        <i class="fas fa-chart-bar" style="font-size: 2rem; margin-right: 10px;"></i>
+                        Top Selling Products Chart
+                    </div>
+                </div>
+            </div>
+            
+            <div class="data-table-container">
+                <div class="table-toolbar">
+                    <div class="table-filters">
+                        <select class="filter-select" id="orderStatusFilter">
+                            <option>All Orders</option>
+                            <option>Pending</option>
+                            <option>Processing</option>
+                            <option>Shipped</option>
+                            <option>Delivered</option>
+                        </select>
+                        <input type="date" class="filter-select" id="orderDateFilter">
+                    </div>
+                    <div>
+                        <button class="btn btn-secondary btn-sm" id="bulkPrintBtn"><i class="fas fa-print"></i> Bulk Print</button>
+                    </div>
+                </div>
+                
+                <div class="table-header">
+                    <div>Order ID</div>
+                    <div>Customer</div>
+                    <div>Date</div>
+                    <div>Amount</div>
+                    <div>Status</div>
+                    <div>Actions</div>
+                </div>
+                
+                <div class="table-row">
+                    <div><strong class="pulse">ORD-2023-1024</strong></div>
+                    <div>Tech Solutions Inc.</div>
+                    <div>2023-10-16</div>
+                    <div>$4,250.00</div>
+                    <div><span class="status-badge status-pending">Pending</span></div>
+                    <div>
+                        <button class="btn btn-secondary btn-sm"><i class="fas fa-eye"></i></button>
+                        <button class="btn btn-primary btn-sm"><i class="fas fa-edit"></i></button>
+                        <button class="btn btn-success btn-sm"><i class="fas fa-check"></i></button>
+                    </div>
+                </div>
+                
+                <div class="table-row">
+                    <div><strong>ORD-2023-1023</strong></div>
+                    <div>Global Retailers</div>
+                    <div>2023-10-15</div>
+                    <div>$8,950.00</div>
+                    <div><span class="status-badge status-active">Processing</span></div>
+                    <div>
+                        <button class="btn btn-secondary btn-sm"><i class="fas fa-eye"></i></button>
+                        <button class="btn btn-primary btn-sm"><i class="fas fa-shipping-fast"></i></button>
+                    </div>
+                </div>
+                
+                <div class="table-row">
+                    <div><strong>ORD-2023-1022</strong></div>
+                    <div>Innovate Corp</div>
+                    <div>2023-10-14</div>
+                    <div>$2,350.00</div>
+                    <div><span class="status-badge status-active">Shipped</div>
+                    <div>
+                        <button class="btn btn-secondary btn-sm"><i class="fas fa-eye"></i></button>
+                        <button class="btn btn-primary btn-sm"><i class="fas fa-truck"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Workflow Automation Module -->
+        <div class="module-content" id="workflow">
+            <div class="module-header">
+                <h2 class="module-title">Workflow Automation</h2>
+                <div class="module-actions">
+                    <button class="btn btn-secondary" id="workflowTemplatesBtn"><i class="fas fa-layer-group"></i> Templates</button>
+                    <button class="btn btn-primary" id="createWorkflowBtn"><i class="fas fa-plus"></i> Create Workflow</button>
+                </div>
+            </div>
+            
+            <div class="kanban-container">
+                <div class="kanban-column">
+                    <div class="kanban-header">
+                        <div class="kanban-title">
+                            <i class="fas fa-inbox"></i>
+                            To Do
+                        </div>
+                        <div class="kanban-count">5</div>
+                    </div>
+                    <div class="kanban-task priority-high" draggable="true">
+                        <div style="font-weight: 600; margin-bottom: 5px;">Approve Purchase Order #7890</div>
+                        <div style="font-size: 0.85rem; color: var(--gray); margin-bottom: 10px;">From: Michael Brown • Due: Today</div>
+                        <div style="display: flex; justify-content: space-between;">
+                            <span class="status-badge status-pending">Pending</span>
+                            <button class="btn btn-success btn-sm" style="padding: 3px 10px;">Approve</button>
+                        </div>
+                    </div>
+                    <div class="kanban-task priority-medium" draggable="true">
+                        <div style="font-weight: 600; margin-bottom: 5px;">Review Sales Report Q3</div>
+                        <div style="font-size: 0.85rem; color: var(--gray); margin-bottom: 10px;">Assigned to you • Due: Oct 18</div>
+                        <div style="display: flex; justify-content: space-between;">
+                            <span class="status-badge status-pending">In Progress</span>
+                            <button class="btn btn-primary btn-sm" style="padding: 3px 10px;">View</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="kanban-column">
+                    <div class="kanban-header">
+                        <div class="kanban-title">
+                            <i class="fas fa-spinner"></i>
+                            In Progress
+                        </div>
+                        <div class="kanban-count">3</div>
+                    </div>
+                    <div class="kanban-task priority-low" draggable="true">
+                        <div style="font-weight: 600; margin-bottom: 5px;">Update Product Catalog</div>
+                        <div style="font-size: 0.85rem; color: var(--gray); margin-bottom: 10px;">Assigned to: Sarah Smith • Due: Oct 20</div>
+                        <div style="display: flex; justify-content: space-between;">
+                            <span class="status-badge status-active">75% Done</span>
+                            <button class="btn btn-primary btn-sm" style="padding: 3px 10px;">Update</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="kanban-column">
+                    <div class="kanban-header">
+                        <div class="kanban-title">
+                            <i class="fas fa-clipboard-check"></i>
+                            Review
+                        </div>
+                        <div class="kanban-count">2</div>
+                    </div>
+                    <div class="kanban-task priority-medium" draggable="true">
+                        <div style="font-weight: 600; margin-bottom: 5px;">Validate Inventory Count</div>
+                        <div style="font-size: 0.85rem; color: var(--gray); margin-bottom: 10px;">Warehouse A • Due: Oct 17</div>
+                        <div style="display: flex; justify-content: space-between;">
+                            <span class="status-badge status-pending">Needs Review</span>
+                            <button class="btn btn-primary btn-sm" style="padding: 3px 10px;">Review</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="kanban-column">
+                    <div class="kanban-header">
+                        <div class="kanban-title">
+                            <i class="fas fa-check-circle"></i>
+                            Done
+                        </div>
+                        <div class="kanban-count">8</div>
+                    </div>
+                    <div class="kanban-task" draggable="true">
+                        <div style="font-weight: 600; margin-bottom: 5px;">Process Customer Refund</div>
+                        <div style="font-size: 0.85rem; color: var(--gray); margin-bottom: 10px;">Completed: Oct 15 • By: Lisa Wang</div>
+                        <div style="display: flex; justify-content: space-between;">
+                            <span class="status-badge status-active">Completed</span>
+                            <button class="btn btn-secondary btn-sm" style="padding: 3px 10px;">View</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Reports Module -->
+        <div class="module-content" id="reports">
+            <div class="module-header">
+                <h2 class="module-title">Reports & Analytics</h2>
+                <div class="module-actions">
+                    <button class="btn btn-secondary" id="scheduleReportBtn"><i class="fas fa-calendar-alt"></i> Schedule</button>
+                    <button class="btn btn-primary" id="generateReportBtn"><i class="fas fa-chart-pie"></i> Generate Report</button>
+                </div>
+            </div>
+            
+            <div class="dashboard-grid">
+                <div class="chart-card" style="grid-column: span 2;">
+                    <div class="chart-header">
+                        <h3>Sales Report</h3>
+                        <div class="chart-period">
+                            <button class="period-btn active">Daily</button>
+                            <button class="period-btn">Weekly</button>
+                            <button class="period-btn">Monthly</button>
+                        </div>
+                    </div>
+                    <div style="padding: 15px 0;">
+                        <p>Comprehensive sales analysis with comparison to targets and previous periods.</p>
+                        <div style="display: flex; gap: 15px; margin-top: 20px;">
+                            <button class="btn btn-primary"><i class="fas fa-eye"></i> View Details</button>
+                            <button class="btn btn-success"><i class="fas fa-download"></i> Download PDF</button>
+                            <button class="btn btn-secondary"><i class="fas fa-share"></i> Share</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="chart-card" style="grid-column: span 2;">
+                    <div class="chart-header">
+                        <h3>Inventory Turnover Report</h3>
+                    </div>
+                    <div style="padding: 15px 0;">
+                        <p>Analysis of inventory movement, slow-moving items, and stock optimization recommendations.</p>
+                        <div style="display: flex; gap: 15px; margin-top: 20px;">
+                            <button class="btn btn-primary"><i class="fas fa-eye"></i> View Details</button>
+                            <button class="btn btn-success"><i class="fas fa-download"></i> Download Excel</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="chart-card" style="grid-column: span 2;">
+                    <div class="chart-header">
+                        <h3>Customer Insights Report</h3>
+                    </div>
+                    <div style="padding: 15px 0;">
+                        <p>Customer segmentation, purchase patterns, lifetime value analysis, and retention metrics.</p>
+                        <div style="display: flex; gap: 15px; margin-top: 20px;">
+                            <button class="btn btn-primary"><i class="fas fa-eye"></i> View Details</button>
+                            <button class="btn btn-success"><i class="fas fa-download"></i> Download PDF</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="chart-card" style="grid-column: span 2;">
+                    <div class="chart-header">
+                        <h3>Financial Performance</h3>
+                    </div>
+                    <div style="padding: 15px 0;">
+                        <p>Profit & loss statements, cash flow analysis, and financial KPIs.</p>
+                        <div style="display: flex; gap: 15px; margin-top: 20px;">
+                            <button class="btn btn-primary"><i class="fas fa-eye"></i> View Details</button>
+                            <button class="btn btn-success"><i class="fas fa-download"></i> Download Excel</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Other modules can be added similarly -->
+        
+    </div>
+    
+    <!-- Modals -->
+    <div class="modal" id="addUserModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add New User</h3>
+                <button class="modal-close" id="closeAddUserModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="userForm">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">First Name</label>
+                            <input type="text" class="form-control" placeholder="Enter first name" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Last Name</label>
+                            <input type="text" class="form-control" placeholder="Enter last name" required>
+                        </div>
+                        <div class="form-group full-width">
+                            <label class="form-label">Email Address</label>
+                            <input type="email" class="form-control" placeholder="Enter email address" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Role</label>
+                            <select class="form-control" required>
+                                <option value="">Select Role</option>
+                                <option value="admin">Administrator</option>
+                                <option value="manager">Manager</option>
+                                <option value="staff">Staff</option>
+                                <option value="viewer">Viewer</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Department</label>
+                            <select class="form-control" required>
+                                <option value="">Select Department</option>
+                                <option value="sales">Sales</option>
+                                <option value="inventory">Inventory</option>
+                                <option value="finance">Finance</option>
+                                <option value="hr">Human Resources</option>
+                                <option value="it">IT</option>
+                            </select>
+                        </div>
+                        <div class="form-group full-width">
+                            <label class="form-label">Permissions</label>
+                            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 10px;">
+                                <label style="display: flex; align-items: center; gap: 8px;">
+                                    <input type="checkbox" checked> Read Access
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 8px;">
+                                    <input type="checkbox"> Write Access
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 8px;">
+                                    <input type="checkbox"> Delete Access
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 8px;">
+                                    <input type="checkbox"> Approval Rights
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 8px;">
+                                    <input type="checkbox" checked> Export Data
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 8px;">
+                                    <input type="checkbox"> Manage Users
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-footer">
+                        <button type="button" class="btn btn-secondary" id="cancelUserForm">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Create User</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Notification Panel -->
+    <div class="modal" id="notificationPanel">
+        <div class="modal-content" style="max-width: 400px; margin-right: 20px; margin-left: auto;">
+            <div class="modal-header">
+                <h3>Notifications</h3>
+                <button class="modal-close" id="closeNotificationPanel">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div style="max-height: 400px; overflow-y: auto;">
+                    <div class="alert-card" style="margin-bottom: 15px; padding: 15px;">
+                        <div class="alert-header">
+                            <div class="alert-title" style="font-size: 1rem;">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                Low Stock Alert
+                            </div>
+                            <div class="alert-time">10 min ago</div>
+                        </div>
+                        <div class="alert-content" style="font-size: 0.9rem;">
+                            3 products are critically low on stock.
+                        </div>
+                    </div>
+                    
+                    <div class="alert-card" style="margin-bottom: 15px; padding: 15px;">
+                        <div class="alert-header">
+                            <div class="alert-title" style="font-size: 1rem;">
+                                <i class="fas fa-check-circle"></i>
+                                Order Shipped
+                            </div>
+                            <div class="alert-time">1 hour ago</div>
+                        </div>
+                        <div class="alert-content" style="font-size: 0.9rem;">
+                            Order ORD-2023-1022 has been shipped.
+                        </div>
+                    </div>
+                    
+                    <div class="alert-card" style="margin-bottom: 15px; padding: 15px;">
+                        <div class="alert-header">
+                            <div class="alert-title" style="font-size: 1rem;">
+                                <i class="fas fa-user-plus"></i>
+                                New User Added
+                            </div>
+                            <div class="alert-time">2 hours ago</div>
+                        </div>
+                        <div class="alert-content" style="font-size: 0.9rem;">
+                            Lisa Wang added a new customer: Tech Solutions Inc.
+                        </div>
+                    </div>
+                </div>
+                <div style="text-align: center; margin-top: 20px;">
+                    <button class="btn btn-secondary btn-sm" id="markAllReadBtn">Mark All as Read</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Performance Indicator -->
+    <div class="performance-indicator" id="performanceIndicator">
+        <i class="fas fa-bolt"></i>
+        <span>System Performance: 0.8s</span>
+    </div>
+
+    <script>
+        // DOM Elements
+        const sidebar = document.getElementById('sidebar');
+        const mainContent = document.getElementById('mainContent');
+        const menuToggle = document.getElementById('menuToggle');
+        const toggleSidebar = document.getElementById('toggleSidebar');
+        const menuItems = document.querySelectorAll('.menu-item');
+        const moduleContents = document.querySelectorAll('.module-content');
+        const pageTitle = document.getElementById('pageTitle');
+        const searchInput = document.getElementById('searchInput');
+        const dateTimeElement = document.getElementById('dateTime');
+        const darkModeToggle = document.getElementById('darkModeToggle');
+        const notificationBtn = document.getElementById('notificationBtn');
+        const notificationPanel = document.getElementById('notificationPanel');
+        const closeNotificationPanel = document.getElementById('closeNotificationPanel');
+        const performanceIndicator = document.getElementById('performanceIndicator');
+        const addUserModal = document.getElementById('addUserModal');
+        const closeAddUserModal = document.getElementById('closeAddUserModal');
+        const cancelUserForm = document.getElementById('cancelUserForm');
+        const userForm = document.getElementById('userForm');
+        const addUserBtn = document.getElementById('addUserBtn');
+        const markAllReadBtn = document.getElementById('markAllReadBtn');
+        
+        // Module titles mapping
+        const moduleTitles = {
+            dashboard: 'Dashboard',
+            users: 'User Management',
+            inventory: 'Inventory Management',
+            sales: 'Sales & Orders',
+            procurement: 'Procurement',
+            crm: 'Customer Relationship Management',
+            finance: 'Finance Module',
+            workflow: 'Workflow Automation',
+            reports: 'Reports & Analytics',
+            settings: 'System Settings',
+            integrations: 'Integrations',
+            help: 'Help & Support'
+        };
+        
+        // Initialize real-time clock
+        function updateDateTime() {
+            const now = new Date();
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            const dateString = now.toLocaleDateString('en-US', options);
+            const timeString = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+            dateTimeElement.textContent = `${dateString} • ${timeString}`;
+        }
+        
+        // Update clock every minute
+        updateDateTime();
+        setInterval(updateDateTime, 60000);
+        
+        // Toggle sidebar collapse
+        toggleSidebar.addEventListener('click', () => {
+            sidebar.classList.toggle('collapsed');
+            const icon = toggleSidebar.querySelector('i');
+            if (sidebar.classList.contains('collapsed')) {
+                icon.className = 'fas fa-chevron-right';
+            } else {
+                icon.className = 'fas fa-chevron-left';
+            }
+        });
+        
+        // Toggle sidebar on mobile
+        menuToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('active');
+        });
+        
+        // Close sidebar when clicking outside on mobile
+        document.addEventListener('click', (e) => {
+            if (window.innerWidth <= 992 && 
+                !sidebar.contains(e.target) && 
+                !menuToggle.contains(e.target) && 
+                sidebar.classList.contains('active')) {
+                sidebar.classList.remove('active');
+            }
+        });
+        
+        // Switch between modules
+        menuItems.forEach(item => {
+            item.addEventListener('click', () => {
+                // Remove active class from all menu items
+                menuItems.forEach(i => i.classList.remove('active'));
+                // Add active class to clicked item
+                item.classList.add('active');
+                
+                // Get module name from data attribute
+                const moduleName = item.getAttribute('data-module');
+                
+                // Hide all module contents
+                moduleContents.forEach(content => {
+                    content.classList.remove('active');
+                });
+                
+                // Show selected module content
+                const targetModule = document.getElementById(moduleName);
+                if (targetModule) {
+                    targetModule.classList.add('active');
+                    
+                    // Update page title
+                    pageTitle.textContent = moduleTitles[moduleName] || moduleName;
+                    
+                    // Close sidebar on mobile after selection
+                    if (window.innerWidth <= 992) {
+                        sidebar.classList.remove('active');
+                    }
+                    
+                    // Add a subtle animation to the module
+                    targetModule.style.animation = 'none';
+                    setTimeout(() => {
+                        targetModule.style.animation = 'fadeIn 0.5s ease';
+                    }, 10);
+                }
+            });
+        });
+        
+        // Dark Mode Toggle
+        darkModeToggle.addEventListener('click', () => {
+            document.body.classList.toggle('dark-mode');
+            const icon = darkModeToggle.querySelector('i');
+            if (document.body.classList.contains('dark-mode')) {
+                icon.className = 'fas fa-sun';
+                document.body.style.backgroundColor = '#0f172a';
+                document.body.style.color = '#f8fafc';
+            } else {
+                icon.className = 'fas fa-moon';
+                document.body.style.backgroundColor = '#f1f5f9';
+                document.body.style.color = '#1e293b';
+            }
+        });
+        
+        // Notification Panel
+        notificationBtn.addEventListener('click', () => {
+            notificationPanel.classList.add('active');
+        });
+        
+        closeNotificationPanel.addEventListener('click', () => {
+            notificationPanel.classList.remove('active');
+        });
+        
+        // Mark all notifications as read
+        if (markAllReadBtn) {
+            markAllReadBtn.addEventListener('click', () => {
+                const badge = document.querySelector('.notification-badge');
+                badge.textContent = '0';
+                badge.style.display = 'none';
+                notificationPanel.classList.remove('active');
+                showToast('All notifications marked as read');
+            });
+        }
+        
+        // Add User Modal
+        addUserBtn.addEventListener('click', () => {
+            addUserModal.classList.add('active');
+        });
+        
+        closeAddUserModal.addEventListener('click', () => {
+            addUserModal.classList.remove('active');
+        });
+        
+        cancelUserForm.addEventListener('click', () => {
+            addUserModal.classList.remove('active');
+        });
+        
+        // User Form Submission
+        if (userForm) {
+            userForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                addUserModal.classList.remove('active');
+                showToast('User added successfully!', 'success');
+                // In a real application, you would send the form data to a server here
+            });
+        }
+        
+        // Search functionality with debounce
+        let searchTimeout;
+        if (searchInput) {
+            searchInput.addEventListener('input', (e) => {
+                clearTimeout(searchTimeout);
+                const searchTerm = e.target.value.trim();
+                
+                searchTimeout = setTimeout(() => {
+                    if (searchTerm.length > 2) {
+                        // In a real application, this would filter content or make an API call
+                        console.log(`Searching for: ${searchTerm}`);
+                        showToast(`Searching for "${searchTerm}"...`, 'info');
+                    }
+                }, 500);
+            });
+        }
+        
+        // Table row selection
+        const userCheckboxes = document.querySelectorAll('.user-checkbox');
+        const selectAllUsers = document.getElementById('selectAllUsers');
+        
+        if (selectAllUsers) {
+            selectAllUsers.addEventListener('change', (e) => {
+                const isChecked = e.target.checked;
+                userCheckboxes.forEach(checkbox => {
+                    checkbox.checked = isChecked;
+                    const row = checkbox.closest('.table-row');
+                    if (isChecked) {
+                        row.classList.add('selected');
+                    } else {
+                        row.classList.remove('selected');
+                    }
+                });
+            });
+        }
+        
+        userCheckboxes.forEach(checkbox => {
+            checkbox.addEventListener('change', (e) => {
+                const row = e.target.closest('.table-row');
+                if (e.target.checked) {
+                    row.classList.add('selected');
+                } else {
+                    row.classList.remove('selected');
+                    selectAllUsers.checked = false;
+                }
+            });
+        });
+        
+        // Kanban drag and drop
+        const kanbanTasks = document.querySelectorAll('.kanban-task');
+        const kanbanColumns = document.querySelectorAll('.kanban-column');
+        
+        let draggedTask = null;
+        
+        kanbanTasks.forEach(task => {
+            task.addEventListener('dragstart', () => {
+                draggedTask = task;
+                setTimeout(() => {
+                    task.style.opacity = '0.5';
+                }, 0);
+            });
+            
+            task.addEventListener('dragend', () => {
+                setTimeout(() => {
+                    draggedTask.style.opacity = '1';
+                    draggedTask = null;
+                }, 0);
+            });
+        });
+        
+        kanbanColumns.forEach(column => {
+            column.addEventListener('dragover', (e) => {
+                e.preventDefault();
+            });
+            
+            column.addEventListener('drop', (e) => {
+                e.preventDefault();
+                if (draggedTask) {
+                    column.appendChild(draggedTask);
+                    showToast('Task moved successfully', 'success');
+                    
+                    // Update counts
+                    updateKanbanCounts();
+                }
+            });
+        });
+        
+        function updateKanbanCounts() {
+            document.querySelectorAll('.kanban-column').forEach(column => {
+                const count = column.querySelectorAll('.kanban-task').length;
+                const countElement = column.querySelector('.kanban-count');
+                if (countElement) {
+                    countElement.textContent = count;
+                }
+            });
+        }
+        
+        // Period buttons for charts
+        const periodButtons = document.querySelectorAll('.period-btn');
+        periodButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                periodButtons.forEach(btn => btn.classList.remove('active'));
+                button.classList.add('active');
+                
+                // In a real app, this would update the chart data
+                const period = button.textContent.toLowerCase();
+                console.log(`Loading data for: ${period}`);
+            });
+        });
+        
+        // Performance indicator animation
+        let performanceTime = 0.8;
+        setInterval(() => {
+            // Simulate small performance variations
+            performanceTime = 0.7 + Math.random() * 0.4;
+            performanceIndicator.innerHTML = `<i class="fas fa-bolt"></i><span>System Performance: ${performanceTime.toFixed(1)}s</span>`;
+            
+            // Pulse animation for slow performance
+            if (performanceTime > 1.0) {
+                performanceIndicator.classList.add('pulse');
+            } else {
+                performanceIndicator.classList.remove('pulse');
+            }
+        }, 5000);
+        
+        // Toast notification function
+        function showToast(message, type = 'info') {
+            // Remove existing toast
+            const existingToast = document.querySelector('.toast');
+            if (existingToast) {
+                existingToast.remove();
+            }
+            
+            // Create toast
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type}`;
+            toast.innerHTML = `
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}"></i>
+                    <span>${message}</span>
+                </div>
+                <button class="toast-close">&times;</button>
+            `;
+            
+            // Style toast
+            toast.style.position = 'fixed';
+            toast.style.bottom = '80px';
+            toast.style.right = '25px';
+            toast.style.backgroundColor = type === 'success' ? '#10b981' : 
+                                         type === 'error' ? '#ef4444' : 
+                                         type === 'warning' ? '#f59e0b' : '#2563eb';
+            toast.style.color = 'white';
+            toast.style.padding = '15px 20px';
+            toast.style.borderRadius = '8px';
+            toast.style.boxShadow = '0 5px 15px rgba(0,0,0,0.2)';
+            toast.style.display = 'flex';
+            toast.style.justifyContent = 'space-between';
+            toast.style.alignItems = 'center';
+            toast.style.minWidth = '300px';
+            toast.style.zIndex = '2000';
+            toast.style.animation = 'fadeIn 0.3s';
+            
+            // Add close button functionality
+            const closeBtn = toast.querySelector('.toast-close');
+            closeBtn.style.background = 'none';
+            closeBtn.style.border = 'none';
+            closeBtn.style.color = 'white';
+            closeBtn.style.fontSize = '1.5rem';
+            closeBtn.style.cursor = 'pointer';
+            closeBtn.style.padding = '0';
+            closeBtn.style.marginLeft = '15px';
+            
+            closeBtn.addEventListener('click', () => {
+                toast.style.animation = 'fadeOut 0.3s';
+                setTimeout(() => toast.remove(), 300);
+            });
+            
+            // Auto remove after 5 seconds
+            setTimeout(() => {
+                if (toast.parentNode) {
+                    toast.style.animation = 'fadeOut 0.3s';
+                    setTimeout(() => toast.remove(), 300);
+                }
+            }, 5000);
+            
+            document.body.appendChild(toast);
+            
+            // Add fadeOut animation
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes fadeOut {
+                    from { opacity: 1; transform: translateY(0); }
+                    to { opacity: 0; transform: translateY(10px); }
+                }
+            `;
+            document.head.appendChild(style);
+        }
+        
+        // Initialize with a welcome message
+        setTimeout(() => {
+            showToast('ERP System v2.0 loaded successfully!', 'success');
+        }, 1000);
+        
+        // Simulate real-time updates
+        setInterval(() => {
+            // Randomly update dashboard stats
+            const statCards = document.querySelectorAll('.stat-card-value');
+            if (statCards.length > 0 && Math.random() > 0.7) {
+                const randomCard = statCards[Math.floor(Math.random() * statCards.length)];
+                const currentValue = parseInt(randomCard.textContent.replace(/[^0-9]/g, ''));
+                const change = Math.floor(Math.random() * 10) - 3; // -3 to +6
+                const newValue = Math.max(0, currentValue + change);
+                
+                // Format based on content
+                if (randomCard.textContent.includes('$')) {
+                    randomCard.textContent = `$${newValue.toLocaleString()}`;
+                } else {
+                    randomCard.textContent = newValue.toLocaleString();
+                }
+                
+                // Animate the change
+                randomCard.parentElement.classList.add('shake');
+                setTimeout(() => {
+                    randomCard.parentElement.classList.remove('shake');
+                }, 500);
+            }
+        }, 10000);
+        
+        // Add keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            // Ctrl/Cmd + K for search
+            if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+                e.preventDefault();
+                searchInput.focus();
+            }
+            
+            // Escape to close modals
+            if (e.key === 'Escape') {
+                addUserModal.classList.remove('active');
+                notificationPanel.classList.remove('active');
+            }
+            
+            // Number keys for quick module navigation
+            if (e.key >= '1' && e.key <= '9' && !e.ctrlKey && !e.metaKey) {
+                const index = parseInt(e.key) - 1;
+                if (index < menuItems.length) {
+                    menuItems[index].click();
+                }
+            }
+        });
+        
+        // Performance optimization simulation
+        window.addEventListener('load', () => {
+            console.log('ERP System v2.0 loaded with advanced features and optimizations');
+            
+            // Simulate fast loading
+            setTimeout(() => {
+                performanceIndicator.innerHTML = `<i class="fas fa-bolt"></i><span>System Performance: 0.8s</span>`;
+            }, 800);
+        });
+        
+        // Additional module button functionality
+        const quickReorderBtn = document.getElementById('quickReorderBtn');
+        if (quickReorderBtn) {
+            quickReorderBtn.addEventListener('click', () => {
+                showToast('Auto-reordering low stock items...', 'info');
+                setTimeout(() => {
+                    showToast('Reorder completed successfully!', 'success');
+                }, 2000);
+            });
+        }
+        
+        const refreshActivities = document.getElementById('refreshActivities');
+        if (refreshActivities) {
+            refreshActivities.addEventListener('click', () => {
+                refreshActivities.classList.add('fa-spin');
+                setTimeout(() => {
+                    refreshActivities.classList.remove('fa-spin');
+                    showToast('Activities refreshed', 'success');
+                }, 1000);
+            });
+        }
+    </script>
+</body>
+</html>
